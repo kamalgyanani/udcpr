@@ -27,7 +27,8 @@ if os.path.isdir(venv_dir):
 # 2. Run the application
 from wsgiref.handlers import CGIHandler
 try:
-    from app import app
+    from app import create_app
+    app = create_app()
     CGIHandler().run(app)
 except Exception as e:
     # In case of import errors or other startup issues, output the error to the browser.

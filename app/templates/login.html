@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid vh-100">
+    <div class="row h-100">
+        <!-- Left Side: Image -->
+        <div class="col-md-8 d-none d-md-block p-0 bg-dark" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80'); background-size: cover; background-position: center;">
+            <div class="h-100 w-100" style="background: rgba(0,0,0,0.3);">
+                <div class="d-flex align-items-center justify-content-center h-100 text-white">
+                    <div class="text-center">
+                        <h1 class="display-3 fw-bold">UDCPR Pro</h1>
+                        <p class="lead">Architectural FSI Calculator</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="col-md-4 d-flex align-items-center justify-content-center bg-white">
+            <div class="w-75">
+                <h2 class="mb-4 fw-bold text-primary">Sign In</h2>
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert alert-danger">
+                        {{ messages[0] }}
+                    </div>
+                {% endif %}
+                {% endwith %}
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                    </div>
+                </form>
+                <div class="mt-3 text-center text-muted">
+                    <small>Default: admin / password</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
