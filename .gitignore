@@ -1,0 +1,8 @@
+instance/
+*.db
+*.sqlite3
+__pycache__/
+*.pyc
+venv/
+.pytest_cache/
+flask.log
