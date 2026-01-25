@@ -3,7 +3,7 @@ import sys
 import os
 import site
 
-# This script bridges the CGI request from Apache to the Flask application.
+# This script bridges the CGI request from Apache to the FastAPI application.
 
 # 1. Setup the environment
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -21,10 +21,14 @@ if os.path.isdir(venv_dir):
 
 # 2. Run the application
 from wsgiref.handlers import CGIHandler
+from a2wsgi import ASGIMiddleware
+from app.main import app
+
+# Bridge ASGI (FastAPI) to WSGI (CGI)
+wsgi_app = ASGIMiddleware(app)
+
 try:
-    from app import create_app
-    app = create_app()
-    CGIHandler().run(app)
+    CGIHandler().run(wsgi_app)
 except Exception as e:
     print("Content-Type: text/plain\n")
     print("Error launching application:")

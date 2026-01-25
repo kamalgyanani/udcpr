@@ -1,71 +1,70 @@
+from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, DateTime
+from sqlalchemy.orm import relationship
 from datetime import datetime
-from flask_login import UserMixin
-from werkzeug.security import generate_password_hash, check_password_hash
-from app.extensions import db, login_manager
+from app.database import Base
 
-@login_manager.user_loader
-def load_user(user_id):
-    return User.query.get(int(user_id))
+class User(Base):
+    __tablename__ = 'user'
 
-class User(UserMixin, db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(64), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(128))
-    projects = db.relationship('Project', backref='owner', lazy='dynamic')
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(64), unique=True, nullable=False, index=True)
+    email = Column(String(120), unique=True, nullable=False, index=True)
+    password_hash = Column(String(128))
 
-    def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
+    projects = relationship('Project', back_populates='owner')
 
-    def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
+class Project(Base):
+    __tablename__ = 'project'
 
-class Project(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    client_name = db.Column(db.String(100), nullable=False)
-    location = db.Column(db.String(200))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey('user.id'), nullable=False)
+    client_name = Column(String(100), nullable=False)
+    location = Column(String(200))
+    created_at = Column(DateTime, default=datetime.utcnow)
 
     # Plot Inputs
-    plot_area_m2 = db.Column(db.Float, nullable=False)
-    area_road_widening = db.Column(db.Float, default=0.0)
-    area_reservation = db.Column(db.Float, default=0.0)
-    net_plot_area_m2 = db.Column(db.Float) # Calculated
+    plot_area_m2 = Column(Float, nullable=False)
+    area_road_widening = Column(Float, default=0.0)
+    area_reservation = Column(Float, default=0.0)
+    net_plot_area_m2 = Column(Float) # Calculated
 
     # Regulatory Inputs
-    road_width = db.Column(db.Float, nullable=False)
-    authority_type = db.Column(db.String(50), nullable=False) # Corporation, Council
-    zone_type = db.Column(db.String(50), nullable=False) # Non-Congested, Congested, TOD
+    road_width = Column(Float, nullable=False)
+    authority_type = Column(String(50), nullable=False)
+    zone_type = Column(String(50), nullable=False)
 
     # Incentives
-    is_redevelopment = db.Column(db.Boolean, default=False)
-    green_building_grade = db.Column(db.String(20), default='None') # None, Silver, Gold
+    is_redevelopment = Column(Boolean, default=False)
+    green_building_grade = Column(String(20), default='None')
 
     # Financials
-    asr_rate = db.Column(db.Float, default=0.0)
-    construction_cost_sqft = db.Column(db.Float, default=0.0)
+    asr_rate = Column(Float, default=0.0)
+    construction_cost_sqft = Column(Float, default=0.0)
 
     # Saved Results
-    total_fsi_consumed = db.Column(db.Float)
-    total_bua_m2 = db.Column(db.Float)
-    total_project_cost = db.Column(db.Float)
+    total_fsi_consumed = Column(Float)
+    total_bua_m2 = Column(Float)
+    total_project_cost = Column(Float)
 
-    # Store detailed breakdown as JSON if needed later, but simple columns for now
+    owner = relationship('User', back_populates='projects')
 
-class Rule_FSI(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    authority_type = db.Column(db.String(50), nullable=False)
-    zone_type = db.Column(db.String(50), nullable=False)
-    min_road_width = db.Column(db.Float, nullable=False)
-    max_road_width = db.Column(db.Float, nullable=False)
-    basic_fsi = db.Column(db.Float, default=0.0)
-    premium_fsi = db.Column(db.Float, default=0.0)
-    tdr_loading = db.Column(db.Float, default=0.0)
-    max_fsi_cap = db.Column(db.Float, nullable=True) # Hard limit if any
+class Rule_FSI(Base):
+    __tablename__ = 'rule_fsi'
 
-class Rule_Factors(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), unique=True, nullable=False)
-    value = db.Column(db.Float, nullable=False)
-    description = db.Column(db.String(200))
+    id = Column(Integer, primary_key=True, index=True)
+    authority_type = Column(String(50), nullable=False)
+    zone_type = Column(String(50), nullable=False)
+    min_road_width = Column(Float, nullable=False)
+    max_road_width = Column(Float, nullable=False)
+    basic_fsi = Column(Float, default=0.0)
+    premium_fsi = Column(Float, default=0.0)
+    tdr_loading = Column(Float, default=0.0)
+    max_fsi_cap = Column(Float, nullable=True)
+
+class Rule_Factors(Base):
+    __tablename__ = 'rule_factors'
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(50), unique=True, nullable=False)
+    value = Column(Float, nullable=False)
+    description = Column(String(200))

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Project Dashboard</h2>
-    <a href="{{ url_for('main.calculator') }}" class="btn btn-primary">+ New Project</a>
+    <a href="{{ url_for('calculator_page') }}" class="btn btn-primary">+ New Project</a>
 </div>
 
 <div class="card shadow-sm">
@@ -29,8 +29,8 @@
                         <td>{{ p.plot_area_m2 }}</td>
                         <td>{{ p.total_bua_m2 }}</td>
                         <td>
-                            <a href="{{ url_for('main.report', id=p.id) }}" class="btn btn-sm btn-info text-white">Report</a>
-                            <a href="{{ url_for('main.delete_project', id=p.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">Delete</a>
+                            <a href="{{ url_for('report', id=p.id) }}" class="btn btn-sm btn-info text-white">Report</a>
+                            <a href="{{ url_for('delete_project', id=p.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">Delete</a>
                         </td>
                     </tr>
                     {% else %}

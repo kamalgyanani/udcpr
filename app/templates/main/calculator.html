@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<form method="POST" action="{{ url_for('main.save_project') }}" id="calcForm">
+<form method="POST" action="{{ url_for('save_project') }}" id="calcForm">
 <div class="row">
     <!-- Left Column: Inputs -->
     <div class="col-md-7">
@@ -183,5 +183,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/calc.js') }}"></script>
+<script src="{{ url_for('static', path='js/calc.js') }}"></script>
 {% endblock %}

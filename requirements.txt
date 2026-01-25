@@ -1,5 +1,8 @@
-Flask<3.0
-Werkzeug<3.0
-Flask-SQLAlchemy<3.0
-SQLAlchemy<1.5
-Flask-Login
+fastapi
+uvicorn
+sqlalchemy
+jinja2
+python-multipart
+passlib[bcrypt]
+itsdangerous
+a2wsgi
