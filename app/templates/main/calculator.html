@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<form method="POST" action="{{ url_for('save_project') }}" id="calcForm">
+<div class="row">
+    <!-- Left Column: Inputs -->
+    <div class="col-md-7">
+        <div class="accordion" id="calcAccordion">
+
+            <!-- Section 1: Client Info -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                        1. Client & Project Info
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#calcAccordion">
+                    <div class="accordion-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Client Name</label>
+                                <input type="text" class="form-control" name="client_name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Location / Site Address</label>
+                                <input type="text" class="form-control" name="location">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Plot Geometry -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                        2. Plot Geometry
+                    </button>
+                </h2>
+                <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#calcAccordion">
+                    <div class="accordion-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Gross Plot Area (m²)</label>
+                                <input type="number" step="0.01" class="form-control" name="plot_area_m2" id="input_plot_area" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Road Widening (m²)</label>
+                                <input type="number" step="0.01" class="form-control" name="area_road_widening" id="input_road_widening" value="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Reservation Area (m²)</label>
+                                <input type="number" step="0.01" class="form-control" name="area_reservation" id="input_reservation" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Regulations -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                        3. Regulations & Zoning
+                    </button>
+                </h2>
+                <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#calcAccordion">
+                    <div class="accordion-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Road Width (m)</label>
+                                <input type="number" step="0.01" class="form-control" name="road_width" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Authority Type</label>
+                                <select class="form-select" name="authority_type">
+                                    <option value="Corporation">Corporation</option>
+                                    <option value="Council">Council</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Zone Type</label>
+                                <select class="form-select" name="zone_type">
+                                    <option value="Non-Congested">Non-Congested</option>
+                                    <option value="Congested">Congested</option>
+                                    <option value="TOD">TOD</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Incentives -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                        4. Incentives & Financials
+                    </button>
+                </h2>
+                <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#calcAccordion">
+                    <div class="accordion-body">
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" name="is_redevelopment" id="is_redev">
+                            <label class="form-check-label" for="is_redev">Is Redevelopment Project? (30% Bonus)</label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Green Building Grade</label>
+                            <select class="form-select" name="green_building_grade">
+                                <option value="None">None</option>
+                                <option value="Silver">Silver</option>
+                                <option value="Gold">Gold</option>
+                            </select>
+                        </div>
+                        <hr>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">ASR Rate (₹/m²)</label>
+                                <input type="number" step="0.01" class="form-control" name="asr_rate" value="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Construction Cost (₹/sqft)</label>
+                                <input type="number" step="0.01" class="form-control" name="construction_cost_sqft" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-4 mb-5">
+            <button type="button" class="btn btn-secondary me-2" id="btnCalculate">Calculate Preview</button>
+            <button type="submit" class="btn btn-success">Save Project</button>
+        </div>
+    </div>
+
+    <!-- Right Column: Results Sticky -->
+    <div class="col-md-5">
+        <div class="card shadow border-primary sticky-top" style="top: 20px; z-index: 100;">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Project Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h6 class="text-muted">Total Permissible BUA</h6>
+                    <h2 class="display-6 text-primary fw-bold"><span id="res_total_bua">0.00</span> m²</h2>
+                </div>
+
+                <table class="table table-sm table-bordered">
+                    <tbody>
+                        <tr>
+                            <td>Net Plot Area</td>
+                            <td class="text-end"><span id="res_net_area">0.00</span> m²</td>
+                        </tr>
+                        <tr>
+                            <td>Base Potential BUA</td>
+                            <td class="text-end"><span id="res_base_bua">0.00</span> m²</td>
+                        </tr>
+                        <tr>
+                            <td>Road Widening Credit</td>
+                            <td class="text-end"><span id="res_road_bua">0.00</span> m²</td>
+                        </tr>
+                        <tr>
+                            <td>Ancillary Area (60%)</td>
+                            <td class="text-end"><span id="res_ancillary_bua">0.00</span> m²</td>
+                        </tr>
+                        <tr class="table-light">
+                            <td><strong>Est. Project Cost</strong></td>
+                            <td class="text-end"><strong>₹ <span id="res_total_cost">0.00</span></strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mt-3">
+                     <canvas id="fsiChart" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/calc.js') }}"></script>
+{% endblock %}

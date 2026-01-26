@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ project.client_name }} - Project Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #fff; }
+        .report-header { border-bottom: 2px solid #0d6efd; margin-bottom: 2rem; padding-bottom: 1rem; }
+        @media print {
+            .no-print { display: none !important; }
+            .card { border: none !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center report-header">
+            <div>
+                <h1 class="text-primary">UDCPR Pro Report</h1>
+                <p class="mb-0 text-muted">Architectural Feasibility Analysis</p>
+            </div>
+            <div class="text-end">
+                <h4>{{ project.client_name }}</h4>
+                <p>{{ project.location }}</p>
+                <small>Generated: {{ project.created_at.strftime('%Y-%m-%d') }}</small>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5>Plot Details</h5>
+                        <ul class="list-unstyled">
+                            <li>Gross Plot Area: <strong>{{ project.plot_area_m2 }} m²</strong></li>
+                            <li>Deductions (Road/Res): <strong>{{ project.area_road_widening + project.area_reservation }} m²</strong></li>
+                            <li>Net Plot Area: <strong>{{ project.net_plot_area_m2 }} m²</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5>Regulatory Info</h5>
+                        <ul class="list-unstyled">
+                            <li>Authority: {{ project.authority_type }}</li>
+                            <li>Zone: {{ project.zone_type }}</li>
+                            <li>Road Width: {{ project.road_width }} m</li>
+                            <li>Redevelopment: {{ 'Yes' if project.is_redevelopment else 'No' }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="mt-4 mb-3">FSI & Area Calculation</h3>
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Component</th>
+                    <th>Value / Factor</th>
+                    <th>Result (Area)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Basic FSI</td>
+                    <td>{{ results.basic_fsi }}</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>Premium FSI</td>
+                    <td>{{ results.premium_fsi }}</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>TDR Loading</td>
+                    <td>{{ results.tdr_loading }}</td>
+                    <td>-</td>
+                </tr>
+                <tr class="table-info">
+                    <td><strong>Total FSI Ratio</strong></td>
+                    <td><strong>{{ results.total_fsi_ratio }}</strong></td>
+                    <td><strong>{{ results.base_potential_bua }} m²</strong> (on Net Plot)</td>
+                </tr>
+                <tr>
+                    <td>Road Widening Credit (In-Situ)</td>
+                    <td>1.0</td>
+                    <td>{{ results.road_widening_bua }} m²</td>
+                </tr>
+                <tr>
+                    <td>Ancillary Area</td>
+                    <td>60%</td>
+                    <td>{{ results.ancillary_area }} m²</td>
+                </tr>
+                <tr class="table-primary border-primary">
+                    <td><strong>TOTAL PERMISSIBLE BUA</strong></td>
+                    <td></td>
+                    <td><strong>{{ results.total_bua_m2 }} m²</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3 class="mt-4 mb-3">Financial Estimates</h3>
+        <table class="table table-bordered">
+            <tbody>
+                <tr>
+                    <td>Premium FSI Cost</td>
+                    <td class="text-end">₹ {{ "{:,.2f}".format(results.premium_cost) }}</td>
+                </tr>
+                <tr>
+                    <td>Ancillary Area Cost</td>
+                    <td class="text-end">₹ {{ "{:,.2f}".format(results.ancillary_cost) }}</td>
+                </tr>
+                <tr>
+                    <td>Construction Cost</td>
+                    <td class="text-end">₹ {{ "{:,.2f}".format(results.construction_cost) }}</td>
+                </tr>
+                <tr class="table-success">
+                    <td><strong>Total Project Cost (Est.)</strong></td>
+                    <td class="text-end"><strong>₹ {{ "{:,.2f}".format(results.total_project_cost) }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="text-center mt-5 no-print">
+            <button onclick="window.print()" class="btn btn-primary btn-lg">Print / Save to PDF</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg ms-2">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

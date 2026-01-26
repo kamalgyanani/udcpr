@@ -1,1 +1,8 @@
-Flask
+fastapi
+uvicorn
+sqlalchemy
+jinja2
+python-multipart
+passlib[bcrypt]
+itsdangerous
+a2wsgi
